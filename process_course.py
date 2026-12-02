@@ -1,6 +1,7 @@
-from playwright.sync_api import BrowserContext
-from init_page import init_page
+from playwright.sync_api import BrowserContext, Page
+from playwright.sync_api import Error as PlaywrightError
 
+from init_page import init_page
 
 # 设置请求监听器
 # def log_request(request: Request) -> None:
@@ -33,6 +34,7 @@ from init_page import init_page
 
 
 def process_course(context: BrowserContext, course_url: str) -> None:
+    course_page: Page | None = None
     try:
         course_page = context.new_page()
         init_page(course_page)
@@ -44,7 +46,8 @@ def process_course(context: BrowserContext, course_url: str) -> None:
         for _ in range(5):
             course_page.locator(".next-btn").click()
             course_page.wait_for_timeout(2000)
-        course_page.close()
-
-    except Exception:
-        pass
+    except PlaywrightError as exc:
+        print(f"点课出现错误 {course_url}：{exc}")
+    finally:
+        if course_page is not None and not course_page.is_closed():
+            course_page.close()

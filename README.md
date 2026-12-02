@@ -33,8 +33,7 @@ ouchn-students/
 - Python 3.14（由 `.python-version` 固定，uv 自动安装）
 - playwright
 - openpyxl（读取 xlsx）
-- requests
-- pyinstaller（打包用）
+- pyinstaller（开发/打包依赖，位于 `dev` 依赖组）
 
 运行前提：本机已安装 Google Chrome 或 Microsoft Edge（程序优先使用 Chrome，不可用时回退 Edge）。
 
@@ -83,21 +82,37 @@ uv run python main.py
 
 ## 打包
 
-使用 PyInstaller 打包为单文件 exe，产物中**不含浏览器内核**：
+使用 PyInstaller 单文件打包，支持 Windows 与 macOS，产物中**不含浏览器内核**。
+
+> PyInstaller 不支持跨平台交叉编译：Windows 包需在 Windows 上执行打包，macOS 包需在 macOS 上执行打包（且与本机 CPU 架构一致，如 Apple Silicon 为 `arm64`）。
+
+在目标平台执行相同命令：
 
 ```bash
 uv run pyinstaller main.spec --clean --noconfirm
 ```
 
-产物：`dist/OUCHN学习助手.exe`，双击即可运行。
+产物位置：
 
-- `main.spec`：只收集 Playwright 驱动（`node.exe` + `cli.js`），不收集任何浏览器；openpyxl 由导入分析自动打包
-- `version_info.txt`：产品名、公司名、版本号等文件属性，可减少杀毒软件误报
+- **Windows**：`dist/学生点课.exe`
+- **macOS**：`dist/学生点课`（单文件可执行程序，双击会在终端中运行）
+
+配置说明：
+
+- `main.spec`：仅收集 Playwright 运行时驱动（`node` / `node.exe` + `cli.js` 及核心库），裁剪了文档、类型声明、Trace Viewer 前端等非运行时资源，不包含任何浏览器；`openpyxl` 由导入分析自动打包
+- `version_info.txt`：仅在 Windows 打包时生效，写入产品名、公司名、版本号等文件属性，减少杀毒软件误报
 - 程序通过 `print` / `input` 与用户交互，因此保留控制台窗口（`console=True`）
+
+macOS 分发提示：
+
+- 未经 Apple 公证的可执行文件传到其他 Mac 后可能被 Gatekeeper 拦截，首次运行可右键点击选择“打开”，或在终端执行：
+  ```bash
+  xattr -dr com.apple.quarantine ./学生点课
+  ```
 
 ## 注意事项
 
-- 学生账号文件放在 exe / main.py 所在目录；该目录没有时也会查找当前工作目录
+- 学生账号文件放在可执行文件 / `main.py` 所在目录；该目录没有时也会查找当前工作目录
 - 程序优先启动本机 Chrome，未安装时自动回退到 Edge；两者都不存在时会提示先安装
 - 启动时使用临时用户配置目录，不会读取或修改你日常浏览器的书签、密码与登录状态
 - 不限制登录次数与登录天数

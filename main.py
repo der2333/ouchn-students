@@ -1,5 +1,7 @@
 def main():
+    from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
+
     from browser_launcher import launch_local_browser
     from student_login import student_login
     from students import load_students
@@ -11,7 +13,7 @@ def main():
         print(exc)
         input("按回车键退出程序...")
         return
-    except Exception as exc:
+    except (RuntimeError, OSError) as exc:
         print(f"读取学生账号文件出错：{exc}")
         input("按回车键退出程序...")
         return
@@ -34,7 +36,7 @@ def main():
             try:
                 student_login(login_name, password, browser)
                 print(f"{login_name} 登录成功")
-            except Exception:
+            except PlaywrightError:
                 if browser.contexts:
                     browser.contexts[0].close()
                 print(f"跳过：{login_name}，密码不正确或网页加载异常")

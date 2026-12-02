@@ -6,6 +6,7 @@
 """
 
 from playwright.sync_api import Browser, Playwright
+from playwright.sync_api import Error as PlaywrightError
 
 # 依次尝试的浏览器通道：优先 Chrome，不可用时回退 Edge
 BROWSER_CHANNELS: list[tuple[str, str]] = [
@@ -38,7 +39,7 @@ def launch_local_browser(playwright: Playwright, headless: bool = False) -> Brow
                 headless=headless,
                 args=LAUNCH_ARGS,
             )
-        except Exception as exc:  # 未安装或启动失败，继续尝试下一个
+        except (PlaywrightError, OSError) as exc:  # 未安装或启动失败，继续尝试下一个
             failures.append(f"  - {label}：{_short_error(exc)}")
             continue
         print(f"已启动本机 {label}（版本 {browser.version}）")

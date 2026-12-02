@@ -7,6 +7,10 @@ requires-python = ">=3.14"
 dependencies = [
     "openpyxl>=3.1.5",
     "playwright>=1.55.0",
+]
+
+[dependency-groups]
+dev = [
     "pyinstaller>=6.20.0",
 ]
 

@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import csv
 import sys
+from collections.abc import Iterable
 from datetime import date, datetime
 from pathlib import Path
-from typing import Iterable
 
 # 支持的文件名，按优先级排列
 STUDENT_FILE_NAMES: tuple[str, ...] = ("学生账号.xlsx", "学生账号.csv")

@@ -98,6 +98,10 @@ source = { virtual = "." }
 dependencies = [
     { name = "openpyxl" },
     { name = "playwright" },
+]
+
+[package.dev-dependencies]
+dev = [
     { name = "pyinstaller" },
 ]
 
@@ -105,8 +109,10 @@ dependencies = [
 requires-dist = [
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "playwright", specifier = ">=1.55.0" },
-    { name = "pyinstaller", specifier = ">=6.20.0" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pyinstaller", specifier = ">=6.20.0" }]
 
 [[package]]
 name = "packaging"
