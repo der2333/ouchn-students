@@ -1,11 +1,16 @@
 from playwright.sync_api import Browser
 
+from browser_launcher import build_desktop_user_agent
 from init_page import init_page
 from process_course import process_course
 
 
 def student_login(login_name: str, password: str, browser: Browser) -> None:
-    context = browser.new_context()
+    context = browser.new_context(
+        viewport={"width": 1440, "height": 900},
+        locale="zh-CN",
+        user_agent=build_desktop_user_agent(browser),
+    )
     index_page = context.new_page()
     init_page(index_page)
     index_page.goto("https://lms.ouchn.cn/user/courses#/")

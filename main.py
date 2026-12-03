@@ -24,9 +24,9 @@ def main():
         return
 
     with sync_playwright() as p:
-        # 使用本机已安装的 Chrome / Edge，不依赖打包内置的浏览器内核
+        # 使用本机已安装的 Chrome / Edge（无头模式），不依赖打包内置的浏览器内核
         try:
-            browser = launch_local_browser(p)
+            browser = launch_local_browser(p, headless=True)
         except RuntimeError as exc:
             print(exc)
             input("按回车键退出程序...")
